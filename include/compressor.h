@@ -1,0 +1,23 @@
+#pragma once
+#include <string>
+#include <memory>
+#include <unordered_map>
+
+struct Node {
+    char ch;
+    int freq;
+    std::shared_ptr<Node> left;
+    std::shared_ptr<Node> right;
+
+    Node(char character, int frequency) : ch(character), freq(frequency), left(nullptr), right(nullptr) {}
+};
+
+class HuffmanCompressor {
+public:
+    void compress(const std::string& input_file, const std::string& output_file);
+    void decompress(const std::string& input_file, const std::string& output_file);
+private:
+    std::unordered_map<char, std::string> huffman_codes;
+    void build_tree(const std::unordered_map<char,int>& frequencies);
+    void generate_codes(std::shared_ptr<Node> root, std::string code);
+};
