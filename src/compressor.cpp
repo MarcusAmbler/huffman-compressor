@@ -14,26 +14,39 @@ void HuffmanCompressor::compress(const std::string& input_file, const std::strin
 
     std::unordered_map<char,int> frequencies;
     char ch;
-
+    
     // get because >> would destory whitespace
     while (infile.get(ch)) {
         frequencies[ch]++;
     }
-
+    
     infile.close();
- 
+    
     build_tree(frequencies);
-    for (const auto& [c, code] : huffman_codes) {
-        std::cout << "char:  " << c << ",  code: " << code << std::endl;
-    }
-
+    
     std::ofstream outfile(output_file, std::ios::binary);
-    std::ifstream infile(input_file, std::ios::binary);
-
+    infile.open(input_file, std::ios::binary);
+    
     if (!infile.is_open()) {
         std::cerr << "Error: could not open file: " << input_file << std::endl;
     }
+    
+    // header information in the output file
+    // total char
+    // unique char
+    // char1 f
+    int total_count = 0;
+    for (const auto [c,f] : frequencies) {
+        total_count += f;
+    }
 
+    outfile << total_count << "\n";
+    outfile << frequencies.size() << "\n";
+
+    for (const auto [c,freq] : frequencies) {
+        outfile << c << " " << freq << "\n";
+    }
+    
     int bit_count = 0;
     unsigned char bucket = 0;
 
@@ -69,7 +82,46 @@ void HuffmanCompressor::compress(const std::string& input_file, const std::strin
             bucket = 0;
         }
     }
+}
 
+void HuffmanCompressor::decompress(const std::string& input_file, const std::string& output_file) {
+    std::ifstream infile(input_file, std::ios::binary);
+    
+    if (!infile.is_open()) {
+        std::cerr << "Error: could not open file" << std::endl;
+    }
+    
+    // read the header
+    // header is of form:
+    // total char
+    // unique char
+    // char1 freq1 
+    // char2 ...
+    int total_count;
+    int unique_count;
+    infile >> total_count;
+    infile >> unique_count;
+    
+    char dummy,ch;
+    int freq;
+    std::unordered_map<char,int> frequencies;
+    for (int i = 0; i < unique_count; ++i) {
+        infile.get(dummy);  // previous new line
+        infile.get(ch);     // character
+        infile.get(dummy);  // space
+        infile >> freq;     // freq
+        
+        frequencies[ch] = freq;
+    }
+    
+    // build the tree again to decode efficiently
+    for (const auto& [cha, freq] : frequencies) {
+        std::cout << "char: " << cha << "freq: " << freq << std::endl;
+    }
+    build_tree(frequencies);
+    
+    // decode to the output file
+    // std::ofstream outfile(output_file, std::ios::binary);
 
 
 }
