@@ -22,12 +22,10 @@ void HuffmanCompressor::compress(const std::string& input_file, const std::strin
 
     infile.close();
  
-    // test
-    for (const auto& [c,f] : frequencies) {
-        std::cout << "char : " << c << " , freq: " << f << std::endl;
-    }
-
     build_tree(frequencies);
+    for (const auto& [c, code] : huffman_codes) {
+        std::cout << "char:  " << c << ",  code: " << code << std::endl;
+    }
 }
 
 void HuffmanCompressor::build_tree(const std::unordered_map<char,int>& frequencies) {
@@ -46,6 +44,8 @@ void HuffmanCompressor::build_tree(const std::unordered_map<char,int>& frequenci
         pq.pop();
 
         auto parent = std::make_shared<Node>('\0', left->freq + right->freq);
+        parent->left = left;
+        parent->right = right;
         pq.push(parent);
     }
 
@@ -53,4 +53,15 @@ void HuffmanCompressor::build_tree(const std::unordered_map<char,int>& frequenci
         std::shared_ptr<Node> root = pq.top();
         generate_codes(root, "");
     }
+}
+
+void HuffmanCompressor::generate_codes(std::shared_ptr<Node> root, std::string code) {
+    if (!root) return;
+    char c = root->ch;
+    if (c != '\0') {
+        huffman_codes[c] = code;
+    }
+
+    generate_codes(root->left, code + "0");
+    generate_codes(root->right, code + "1");
 }
