@@ -26,6 +26,52 @@ void HuffmanCompressor::compress(const std::string& input_file, const std::strin
     for (const auto& [c, code] : huffman_codes) {
         std::cout << "char:  " << c << ",  code: " << code << std::endl;
     }
+
+    std::ofstream outfile(output_file, std::ios::binary);
+    std::ifstream infile(input_file, std::ios::binary);
+
+    if (!infile.is_open()) {
+        std::cerr << "Error: could not open file: " << input_file << std::endl;
+    }
+
+    int bit_count = 0;
+    unsigned char bucket = 0;
+
+    // encode the input to the output using the codes
+    while (infile.get(ch)) {
+        std::string code = huffman_codes[ch];
+
+        // put the code for the current character into chars for the output file
+        for (char bit : code) {
+            // check if the bucket is full
+            if (bit_count == 8) {
+                // the bucket is full, so write it to the output, and reset.
+                outfile.put(bucket);
+                bit_count = 0;
+                bucket = 0;
+            }
+            bucket <<= 1;
+            if (bit == '1') {
+                bucket |= 1;
+            }
+            bit_count++;
+        }
+        
+    }
+    // handle the last incomplete bucket
+    while (bit_count > 0) {
+        bit_count++;
+        bucket <<= 1;
+        if (bit_count == 8) {
+            // the bucket is full, so write it to the output, and reset.
+            outfile.put(bucket);
+            bit_count = 0;
+            bucket = 0;
+        }
+    }
+
+
+
 }
 
 void HuffmanCompressor::build_tree(const std::unordered_map<char,int>& frequencies) {
