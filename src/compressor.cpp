@@ -113,20 +113,48 @@ void HuffmanCompressor::decompress(const std::string& input_file, const std::str
         
         frequencies[ch] = freq;
     }
+    infile.get(dummy);  // previous new line
     
     // build the tree again to decode efficiently
-    for (const auto& [cha, freq] : frequencies) {
-        std::cout << "char: " << cha << "freq: " << freq << std::endl;
-    }
-    build_tree(frequencies);
+    // for (const auto& [cha, freq] : frequencies) {
+    //     std::cout << "char: " << cha << "freq: " << freq << std::endl;
+    // }
     
     // decode to the output file
-    // std::ofstream outfile(output_file, std::ios::binary);
+    std::ofstream outfile(output_file, std::ios::binary);
+    std::shared_ptr<Node> root = build_tree(frequencies);
+    std::shared_ptr<Node> curr = root;
+    int decoded_count = 0;
+    char byte;
 
+    while (infile.get(byte) && decoded_count < total_count) {
+        // for each bit in the byte
+        unsigned char mask = 0b10000000;
+        for (int i = 7; i >= 0; --i) {
+            // traverse the tree by checking the current bit.
+            if (mask & byte) {
+                // 1, so we go to the right
+                curr = curr->right;
+            } else {
+                curr = curr->left;
+            }
+            
+            if (curr->right == nullptr && curr->left == nullptr) {
+                // leaf node, thus we know it is a character by the structure of the huffman tree
+                outfile.put(curr->ch);
+                decoded_count++;
+                curr = root;
+                // break early otherwise will be traversing through the extra zeroes
+                if (decoded_count == total_count) break;
+            }
+            
+            mask >>= 1;
+        }
+    }
 
 }
 
-void HuffmanCompressor::build_tree(const std::unordered_map<char,int>& frequencies) {
+std::shared_ptr<Node> HuffmanCompressor::build_tree(const std::unordered_map<char,int>& frequencies) {
     std::priority_queue<std::shared_ptr<Node>, std::vector<std::shared_ptr<Node>>, Compare> pq;
 
     // create leaves of the huffman tree
@@ -150,7 +178,9 @@ void HuffmanCompressor::build_tree(const std::unordered_map<char,int>& frequenci
     if (!pq.empty()) {
         std::shared_ptr<Node> root = pq.top();
         generate_codes(root, "");
+        return root;
     }
+    return nullptr;
 }
 
 void HuffmanCompressor::generate_codes(std::shared_ptr<Node> root, std::string code) {
