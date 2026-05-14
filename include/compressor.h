@@ -12,6 +12,12 @@ struct Node {
     Node(char character, int frequency) : ch(character), freq(frequency), left(nullptr), right(nullptr) {}
 };
 
+struct Compare {
+    bool operator()(std::shared_ptr<Node> l, std::shared_ptr<Node> r) {
+        return l->freq > r->freq;
+    }
+};
+
 class HuffmanCompressor {
 public:
     void compress(const std::string& input_file, const std::string& output_file);

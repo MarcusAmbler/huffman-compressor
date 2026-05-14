@@ -1,6 +1,8 @@
 #include "../include/compressor.h"
 #include "fstream"
 #include "iostream"
+#include <queue>
+#include <vector>
 
 void HuffmanCompressor::compress(const std::string& input_file, const std::string& output_file) {
     std::ifstream infile(input_file, std::ios::binary);
@@ -23,5 +25,32 @@ void HuffmanCompressor::compress(const std::string& input_file, const std::strin
     // test
     for (const auto& [c,f] : frequencies) {
         std::cout << "char : " << c << " , freq: " << f << std::endl;
+    }
+
+    build_tree(frequencies);
+}
+
+void HuffmanCompressor::build_tree(const std::unordered_map<char,int>& frequencies) {
+    std::priority_queue<std::shared_ptr<Node>, std::vector<std::shared_ptr<Node>>, Compare> pq;
+
+    // create leaves of the huffman tree
+    for (const auto& [ch, f] : frequencies) {
+        pq.push(std::make_shared<Node>(ch,f));
+    }
+
+    // create the huffman tree using the min heap
+    while (pq.size() > 1) {
+        auto left = pq.top();
+        pq.pop();
+        auto right = pq.top();
+        pq.pop();
+
+        auto parent = std::make_shared<Node>('\0', left->freq + right->freq);
+        pq.push(parent);
+    }
+
+    if (!pq.empty()) {
+        std::shared_ptr<Node> root = pq.top();
+        generate_codes(root, "");
     }
 }
