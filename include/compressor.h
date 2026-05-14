@@ -2,6 +2,7 @@
 #include <string>
 #include <memory>
 #include <unordered_map>
+#include <map>
 
 struct Node {
     char ch;
@@ -24,6 +25,6 @@ public:
     void decompress(const std::string& input_file, const std::string& output_file);
 private:
     std::unordered_map<char, std::string> huffman_codes;
-    void build_tree(const std::unordered_map<char,int>& frequencies);
+    std::shared_ptr<Node> build_tree(const std::map<char,int>& frequencies);
     void generate_codes(std::shared_ptr<Node> root, std::string code);
 };

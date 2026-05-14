@@ -12,7 +12,7 @@ void HuffmanCompressor::compress(const std::string& input_file, const std::strin
         return;
     }
 
-    std::unordered_map<char,int> frequencies;
+    std::map<char,int> frequencies;
     char ch;
     
     // get because >> would destory whitespace
@@ -104,7 +104,7 @@ void HuffmanCompressor::decompress(const std::string& input_file, const std::str
     
     char dummy,ch;
     int freq;
-    std::unordered_map<char,int> frequencies;
+    std::map<char,int> frequencies;
     for (int i = 0; i < unique_count; ++i) {
         infile.get(dummy);  // previous new line
         infile.get(ch);     // character
@@ -154,7 +154,7 @@ void HuffmanCompressor::decompress(const std::string& input_file, const std::str
 
 }
 
-std::shared_ptr<Node> HuffmanCompressor::build_tree(const std::unordered_map<char,int>& frequencies) {
+std::shared_ptr<Node> HuffmanCompressor::build_tree(const std::map<char,int>& frequencies) {
     std::priority_queue<std::shared_ptr<Node>, std::vector<std::shared_ptr<Node>>, Compare> pq;
 
     // create leaves of the huffman tree

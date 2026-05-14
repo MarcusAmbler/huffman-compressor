@@ -1,0 +1,8 @@
+# build artifacts
+build/
+*.0
+
+# Ignore compressed ouput and decompressed test files
+data/*.huff
+data/decomp.txt
+data/test.txt
