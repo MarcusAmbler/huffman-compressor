@@ -1,17 +1,29 @@
 #include "../include/compressor.h"
 #include "iostream"
 
-int main () {
+int main (int argc, char* argv[]) {
+    if (argc != 4) {
+        std::cerr << "Usage:" << argv[0] << " <compress|decompress> <input_file> <output_file>\n";
+        return 1;
+    }
+    
+    std::string mode = argv[1];
+    std::string input_file = argv[2];
+    std::string output_file = argv[3];
+    
     HuffmanCompressor hc;
-    hc.compress("data/small.txt", "data/output.huff");
-    hc.decompress("data/output.huff", "data/decomp.txt");
-
-    int diff_status = system("diff -s data/small.txt data/decomp.txt");
-
-    if (diff_status == 0) {
-        std::cout << "its a great success!" << std::endl;
+    
+    if (mode == "compress") {
+        std::cout << "Compressing " << input_file << "\n";
+        hc.compress(input_file, output_file);
+        std::cout << "finished \n";
+    } else if (mode == "decompress") {
+        std::cout << "Decompressing " << input_file << "\n";
+        hc.decompress(input_file, output_file);
+        std::cout << "finished \n";
     } else {
-        std::cout << "you failed :(" << std::endl;
+        std::cerr << "Usage:" << argv[0] << " <compress|decompress> <input_file> <output_file>\n";
+        return 1;    
     }
 
     return 0;
