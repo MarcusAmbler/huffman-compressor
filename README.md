@@ -2,7 +2,7 @@
 
 A command-line file compression tool built from scratch in C++. 
 
-I built this to get hands-on with raw byte manipulation and bitwise operations. It uses a standard Huffman tree algorithm ($O(N + K\log K)$) to pack bits losslessly. Because it reads raw bytes rather than relying on character types, it handles multi-byte UTF-8 text (like Māori macrons) out of the box without corrupting the data. 
+I built this to get hands-on with raw byte manipulation and bitwise operations. It uses a standard Huffman tree algorithm $O(N + K\log K)$ to pack bits losslessly. Because it reads raw bytes rather than relying on character types, it handles multi-byte UTF-8 text (like Māori macrons) out of the box without corrupting the data. 
 
 I also ran into and fixed an interesting bug where `std::unordered_map`'s nondeterministic iteration was building mathematically different trees during decompression, so I swapped to `std::map` to force deterministic sorting and guarantee perfectly identical trees.
 
